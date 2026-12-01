@@ -258,7 +258,7 @@ function run(){
   out.innerHTML=h;
 }
 $("prov").addEventListener("change",()=>{const h=findCity($("city").value.trim());if(h&&h.prov!==$("prov").value)$("city").value=""});
-["city","prov","dprov","w","qc","courier","q","len","wid","hei","pcs"].forEach(id=>{$(id).addEventListener("input",run);$(id).addEventListener("change",run)});
+["city","prov","dprov","w","qc","q","len","wid","hei","pcs"].forEach(id=>{$(id).addEventListener("input",run);$(id).addEventListener("change",run)});
 run();
 const show=t=>{["in","out"].forEach(k=>{$("v-"+k).classList.toggle("on",k===t);$("t-"+k).classList.toggle("on",k===t)});$("v-"+t).scrollTop=0;peek()};
 function peek(){const p=$("peek"),b=document.querySelector("#out .cr.best");
