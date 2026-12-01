@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#14202b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Freight Checker">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="icon" href="icons/icon-192.png">
+<title>Freight checker: supplier to Foshan</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e6eaed;--card:#fff;--ink:#14202b;--mute:#5b6b78;--line:#cdd6dc;--field:#f4f7f9;--ok:#176b3b;--okbg:#d9f1e2;--mid:#7a4f00;--midbg:#faebc4;--bad:#a61f1f;--badbg:#fadada;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f161c;--card:#18222b;--ink:#e8eef2;--mute:#93a4b1;--line:#2c3a46;--field:#111a21;--ok:#7be0a4;--okbg:#12362357;--mid:#f2c562;--midbg:#3d2f0f;--bad:#ff9d9d;--badbg:#411818;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f161c;--card:#18222b;--ink:#e8eef2;--mute:#93a4b1;--line:#2c3a46;--field:#111a21;--ok:#7be0a4;--okbg:#123623;--mid:#f2c562;--midbg:#3d2f0f;--bad:#ff9d9d;--badbg:#411818;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 Archivo,system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;line-height:1.1;font-weight:800;margin:4px 0 4px;letter-spacing:-.01em}
+.sub{color:var(--mute);margin:0 0 18px;font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;display:grid;gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--mute)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;width:100%;min-height:48px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--ink);outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+textarea{resize:vertical;min-height:84px;line-height:1.4}
+.chip{font-size:13px;color:var(--mute);font-weight:400}
+.res{margin-top:16px;border-radius:14px;padding:18px;border:1px solid var(--line);background:var(--card)}
+.res h2{margin:0;font-size:13px;color:var(--mute);font-weight:600}
+.big{font-size:40px;line-height:1.05;font-weight:800;letter-spacing:-.02em;margin:4px 0;font-variant-numeric:tabular-nums}
+.big span{font-size:18px;font-weight:600;margin-left:4px}
+.ghs{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
+.typ{color:var(--mute);font-size:14px;margin-top:6px}
+.warn{margin-top:12px;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--midbg);color:var(--mid)}
+.best{margin-top:12px;font-size:14px;color:var(--mute)}
+.verdict{margin-top:16px;border-radius:14px;padding:18px}
+.verdict h3{margin:0;font-size:22px;line-height:1.15;font-weight:800}
+.verdict p{margin:8px 0 0;font-size:15px}
+.v-ok{background:var(--okbg);color:var(--ok)}
+.v-mid{background:var(--midbg);color:var(--mid)}
+.v-bad{background:var(--badbg);color:var(--bad)}
+.empty{color:var(--mute);margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stat{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:19px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat span{font-size:12.5px;color:var(--mute)}
+.sec{font-size:13px;color:var(--mute);font-weight:600;margin:16px 0 8px}
+.cr{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;background:var(--field)}
+.cr.best{border:2px solid var(--ok)}
+.cr.off{opacity:.6}
+.crh{display:flex;justify-content:space-between;gap:8px;font-weight:600;margin-bottom:8px}
+.tag{font-size:12px;font-weight:800;color:var(--ok);background:var(--okbg);border-radius:999px;padding:2px 8px;white-space:nowrap;align-self:flex-start}
+.crg{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;font-size:14px;font-variant-numeric:tabular-nums}
+.crg small{display:block;font-size:12px;color:var(--mute)}
+.crg em{display:block;font-style:normal;font-size:13px;color:var(--mute)}
+.tags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;align-self:flex-start}
+.eta{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:14px;font-weight:600}
+.note2{font-size:13px;color:var(--mute);margin:10px 0 0}
+.qrow{display:grid;grid-template-columns:1fr 110px;gap:10px}
+.vol{border:1px solid var(--line);border-radius:10px;padding:12px;margin:0;min-width:0;display:grid;gap:12px}
+.vol legend{font-weight:600;font-size:14px;padding:0 6px}
+.vol legend small,.vol .note{font-weight:400;color:var(--mute);font-size:13px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+html,body{height:100%;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+input,textarea,select{-webkit-user-select:text;user-select:text}
+:root{padding-top:0;padding-bottom:0}
+.appbar{position:fixed;top:0;left:0;right:0;z-index:20;background:#14202b;color:#e8eef2;padding:calc(env(safe-area-inset-top,0px) + 10px) 16px 12px;display:flex;align-items:center;gap:10px}
+.appbar .logo{font-size:24px}
+.appbar b{display:block;font-size:17px;font-weight:800;line-height:1.1}
+.appbar small{display:block;font-size:12px;color:#93a4b1}
+.appbar button{margin-left:auto;display:none;min-height:36px;padding:6px 12px;border-radius:999px;border:0;background:#7be0a4;color:#0f161c;font:700 13px Archivo,system-ui,sans-serif}
+#app{position:fixed;inset:0;overflow:hidden}
+.view{position:absolute;left:0;right:0;top:0;bottom:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 70px) 0 calc(env(safe-area-inset-bottom,0px) + 150px);display:none}
+.view.on{display:block;animation:vin .18s ease-out}
+@keyframes vin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.view main{padding-top:14px}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:grid;grid-template-columns:1fr 1fr;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar button{border:0;background:none;color:var(--mute);font:600 12px Archivo,system-ui,sans-serif;padding:9px 0 8px;min-height:56px;display:grid;gap:2px;justify-items:center;position:relative}
+.tabbar button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on::before{content:"";position:absolute;top:0;width:36px;height:3px;border-radius:0 0 3px 3px;background:var(--ok)}
+.peek{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 66px);z-index:15;background:#14202b;color:#e8eef2;border-radius:14px;padding:12px 14px;display:none;align-items:center;gap:10px;box-shadow:0 6px 20px #0006;border:0;width:calc(100% - 24px);text-align:left;font:inherit}
+.peek.on{display:flex}
+.peek span{font-size:12px;color:#93a4b1;display:block}
+.peek b{font-size:16px;font-weight:800;display:block}
+.peek i{margin-left:auto;font-style:normal;font-weight:700;font-size:13px;color:#7be0a4;white-space:nowrap}
+.splash{position:fixed;inset:0;z-index:99;background:#14202b;display:grid;place-items:center;transition:opacity .35s}
+.splash div{text-align:center;color:#e8eef2;font-weight:800;font-size:20px}
+.splash span{display:block;font-size:56px;margin-bottom:8px}
+.splash.off{opacity:0;pointer-events:none}
+.view .res:first-child,.view>#out>.res{margin-top:0}
+</style>
+</head>
+<body>
+<div class="splash" id="splash"><div><span>🚚</span>Freight Checker</div></div>
+<header class="appbar"><span class="logo">🚚</span><div><b>Freight Checker</b><small>Supplier to Foshan</small></div><button id="inst" type="button">Install</button></header>
+<div id="app">
+<section class="view on" id="v-in"><main>
+
+  <div class="card">
+    <label>From city
+      <input id="city" list="cities" placeholder="Type or pick a city, English or 中文" autocomplete="off" value="Yiwu 义乌, Zhejiang">
+      <datalist id="cities"></datalist>
+    </label>
+    <label>From province
+      <select id="prov"></select>
+    </label>
+    <label>To (your agent’s address)
+      <textarea id="dest" rows="3" placeholder="Paste your agent’s address here" onfocus="this.select()">Foshan Nanhai Lishui Ganzhao Jinhui Park 15栋1楼</textarea>
+      <small class="chip">Paste it here, then pick its province below.</small>
+    </label>
+    <label>To province
+      <select id="dprov"></select>
+      <small id="zoneTxt" class="chip"></small>
+    </label>
+    <label>Actual weight (kg)
+      <input id="w" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 50" value="100">
+    </label>
+    <fieldset class="vol">
+      <legend>Box size <small>optional, for bulky light cargo</small></legend>
+      <div class="row3">
+        <label>Length cm<input id="len" type="number" inputmode="decimal" min="0" step="any" placeholder="60"></label>
+        <label>Width cm<input id="wid" type="number" inputmode="decimal" min="0" step="any" placeholder="50"></label>
+        <label>Height cm<input id="hei" type="number" inputmode="decimal" min="0" step="any" placeholder="40"></label>
+      </div>
+      <label>Number of boxes<input id="pcs" type="number" inputmode="numeric" min="1" step="1" value="1"></label>
+      <div class="note" id="volTxt"></div>
+    </fieldset>
+    <label>Supplier’s quote <small>optional</small>
+      <div class="qrow">
+        <input id="q" type="number" inputmode="decimal" min="0" step="any" placeholder="e.g. 200">
+        <select id="qc" aria-label="Quote currency"><option value="RMB">RMB</option><option value="GHS">GHS</option><option value="USD">USD</option></select>
+      </div>
+    </label>
+  </div>
+
+</main></section>
+<section class="view" id="v-out"><main><div id="out"></div></main></section>
+</div>
+<button class="peek" id="peek" type="button"><div><span id="pk1">Cheapest</span><b id="pk2"></b></div><i>See all ›</i></button>
+<nav class="tabbar">
+<button id="t-in" class="on" type="button"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Quote</button>
+<button id="t-out" type="button"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="12" height="9" rx="1"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Couriers</button>
+</nav>
+
+<script>
+const P=[
+["Guangdong","广东","gd","Guangzhou 广州,Shenzhen 深圳,Zhuhai 珠海,Shantou 汕头,Foshan 佛山,Shaoguan 韶关,Zhanjiang 湛江,Zhaoqing 肇庆,Jiangmen 江门,Maoming 茂名,Huizhou 惠州,Meizhou 梅州,Shanwei 汕尾,Heyuan 河源,Yangjiang 阳江,Qingyuan 清远,Dongguan 东莞,Zhongshan 中山,Chaozhou 潮州,Jieyang 揭阳,Yunfu 云浮,Nanhai 南海,Shunde 顺德,Chancheng 禅城,Sanshui 三水,Gaoming 高明,Panyu 番禺,Baiyun 白云,Huadu 花都,Humen 虎门"],
+["Guangxi","广西","out","Nanning 南宁,Liuzhou 柳州,Guilin 桂林,Wuzhou 梧州,Beihai 北海,Fangchenggang 防城港,Qinzhou 钦州,Guigang 贵港,Yulin 玉林,Baise 百色,Hezhou 贺州,Hechi 河池,Laibin 来宾,Chongzuo 崇左"],
+["Hunan","湖南","out","Changsha 长沙,Zhuzhou 株洲,Xiangtan 湘潭,Hengyang 衡阳,Shaoyang 邵阳,Yueyang 岳阳,Changde 常德,Zhangjiajie 张家界,Yiyang 益阳,Chenzhou 郴州,Yongzhou 永州,Huaihua 怀化,Loudi 娄底,Xiangxi 湘西"],
+["Jiangxi","江西","out","Nanchang 南昌,Jingdezhen 景德镇,Pingxiang 萍乡,Jiujiang 九江,Xinyu 新余,Yingtan 鹰潭,Ganzhou 赣州,Ji’an 吉安,Yichun 宜春,Fuzhou 抚州,Shangrao 上饶"],
+["Fujian","福建","out","Fuzhou 福州,Xiamen 厦门,Putian 莆田,Sanming 三明,Quanzhou 泉州,Zhangzhou 漳州,Nanping 南平,Longyan 龙岩,Ningde 宁德,Shishi 石狮,Jinjiang 晋江"],
+["Hainan","海南","out","Haikou 海口,Sanya 三亚,Sansha 三沙,Danzhou 儋州,Qionghai 琼海"],
+["Guizhou","贵州","out","Guiyang 贵阳,Liupanshui 六盘水,Zunyi 遵义,Anshun 安顺,Bijie 毕节,Tongren 铜仁,Qianxinan 黔西南,Qiandongnan 黔东南,Qiannan 黔南"],
+["Zhejiang","浙江","far","Hangzhou 杭州,Ningbo 宁波,Wenzhou 温州,Jiaxing 嘉兴,Huzhou 湖州,Shaoxing 绍兴,Jinhua 金华,Quzhou 衢州,Zhoushan 舟山,Taizhou 台州,Lishui 丽水,Yiwu 义乌,Cixi 慈溪,Yueqing 乐清,Ruian 瑞安,Yongkang 永康,Zhuji 诸暨,Haining 海宁"],
+["Jiangsu","江苏","far","Nanjing 南京,Wuxi 无锡,Xuzhou 徐州,Changzhou 常州,Suzhou 苏州,Nantong 南通,Lianyungang 连云港,Huai’an 淮安,Yancheng 盐城,Yangzhou 扬州,Zhenjiang 镇江,Taizhou 泰州,Suqian 宿迁,Kunshan 昆山"],
+["Anhui","安徽","far","Hefei 合肥,Wuhu 芜湖,Bengbu 蚌埠,Huainan 淮南,Ma’anshan 马鞍山,Huaibei 淮北,Tongling 铜陵,Anqing 安庆,Huangshan 黄山,Chuzhou 滁州,Fuyang 阜阳,Suzhou 宿州,Lu’an 六安,Bozhou 亳州,Chizhou 池州,Xuancheng 宣城"],
+["Shanghai","上海","far","Shanghai 上海"],
+["Beijing","北京","far","Beijing 北京"],
+["Tianjin","天津","far","Tianjin 天津"],
+["Chongqing","重庆","far","Chongqing 重庆"],
+["Hubei","湖北","far","Wuhan 武汉,Huangshi 黄石,Shiyan 十堰,Yichang 宜昌,Xiangyang 襄阳,Ezhou 鄂州,Jingmen 荆门,Xiaogan 孝感,Jingzhou 荆州,Huanggang 黄冈,Xianning 咸宁,Suizhou 随州,Enshi 恩施,Xiantao 仙桃,Qianjiang 潜江,Tianmen 天门,Shennongjia 神农架"],
+["Henan","河南","far","Zhengzhou 郑州,Kaifeng 开封,Luoyang 洛阳,Pingdingshan 平顶山,Anyang 安阳,Hebi 鹤壁,Xinxiang 新乡,Jiaozuo 焦作,Puyang 濮阳,Xuchang 许昌,Luohe 漯河,Sanmenxia 三门峡,Nanyang 南阳,Shangqiu 商丘,Xinyang 信阳,Zhoukou 周口,Zhumadian 驻马店,Jiyuan 济源"],
+["Shandong","山东","far","Jinan 济南,Qingdao 青岛,Zibo 淄博,Zaozhuang 枣庄,Dongying 东营,Yantai 烟台,Weifang 潍坊,Jining 济宁,Tai’an 泰安,Weihai 威海,Rizhao 日照,Linyi 临沂,Dezhou 德州,Liaocheng 聊城,Binzhou 滨州,Heze 菏泽"],
+["Hebei","河北","far","Shijiazhuang 石家庄,Tangshan 唐山,Qinhuangdao 秦皇岛,Handan 邯郸,Xingtai 邢台,Baoding 保定,Zhangjiakou 张家口,Chengde 承德,Cangzhou 沧州,Langfang 廊坊,Hengshui 衡水"],
+["Shanxi","山西","far","Taiyuan 太原,Datong 大同,Yangquan 阳泉,Changzhi 长治,Jincheng 晋城,Shuozhou 朔州,Jinzhong 晋中,Yuncheng 运城,Xinzhou 忻州,Linfen 临汾,Lvliang 吕梁"],
+["Shaanxi","陕西","far","Xi’an 西安,Tongchuan 铜川,Baoji 宝鸡,Xianyang 咸阳,Weinan 渭南,Yan’an 延安,Hanzhong 汉中,Yulin 榆林,Ankang 安康,Shangluo 商洛"],
+["Sichuan","四川","far","Chengdu 成都,Zigong 自贡,Panzhihua 攀枝花,Luzhou 泸州,Deyang 德阳,Mianyang 绵阳,Guangyuan 广元,Suining 遂宁,Neijiang 内江,Leshan 乐山,Nanchong 南充,Meishan 眉山,Yibin 宜宾,Guang’an 广安,Dazhou 达州,Ya’an 雅安,Bazhong 巴中,Ziyang 资阳,Aba 阿坝,Ganzi 甘孜,Liangshan 凉山"],
+["Yunnan","云南","far","Kunming 昆明,Qujing 曲靖,Yuxi 玉溪,Baoshan 保山,Zhaotong 昭通,Lijiang 丽江,Puer 普洱,Lincang 临沧,Chuxiong 楚雄,Honghe 红河,Wenshan 文山,Xishuangbanna 西双版纳,Dali 大理,Dehong 德宏,Nujiang 怒江,Diqing 迪庆"],
+["Liaoning","辽宁","far","Shenyang 沈阳,Dalian 大连,Anshan 鞍山,Fushun 抚顺,Benxi 本溪,Dandong 丹东,Jinzhou 锦州,Yingkou 营口,Fuxin 阜新,Liaoyang 辽阳,Panjin 盘锦,Tieling 铁岭,Chaoyang 朝阳,Huludao 葫芦岛"],
+["Jilin","吉林","far","Changchun 长春,Jilin-City 吉林市,Siping 四平,Liaoyuan 辽源,Tonghua 通化,Baishan 白山,Songyuan 松原,Baicheng 白城,Yanbian 延边"],
+["Heilongjiang","黑龙江","far","Harbin 哈尔滨,Qiqihar 齐齐哈尔,Jixi 鸡西,Hegang 鹤岗,Shuangyashan 双鸭山,Daqing 大庆,Yichun 伊春,Jiamusi 佳木斯,Qitaihe 七台河,Mudanjiang 牡丹江,Heihe 黑河,Suihua 绥化,Daxinganling 大兴安岭"],
+["Inner Mongolia","内蒙古","far","Hohhot 呼和浩特,Baotou 包头,Wuhai 乌海,Chifeng 赤峰,Tongliao 通辽,Ordos 鄂尔多斯,Hulunbuir 呼伦贝尔,Bayannur 巴彦淖尔,Ulanqab 乌兰察布,Hinggan 兴安盟,Xilingol 锡林郭勒盟,Alxa 阿拉善盟"],
+["Gansu","甘肃","far","Lanzhou 兰州,Jiayuguan 嘉峪关,Jinchang 金昌,Baiyin 白银,Tianshui 天水,Wuwei 武威,Zhangye 张掖,Pingliang 平凉,Jiuquan 酒泉,Qingyang 庆阳,Dingxi 定西,Longnan 陇南,Linxia 临夏,Gannan 甘南"],
+["Qinghai","青海","far","Xining 西宁,Haidong 海东,Haibei 海北,Huangnan 黄南,Hainan-Zhou 海南州,Guoluo 果洛,Yushu 玉树,Haixi 海西"],
+["Ningxia","宁夏","far","Yinchuan 银川,Shizuishan 石嘴山,Wuzhong 吴忠,Guyuan 固原,Zhongwei 中卫"],
+["Xinjiang","新疆","far","Urumqi 乌鲁木齐,Karamay 克拉玛依,Turpan 吐鲁番,Hami 哈密,Changji 昌吉,Bortala 博尔塔拉,Bayingolin 巴音郭楞,Korla 库尔勒,Aksu 阿克苏,Kizilsu 克孜勒苏,Kashgar 喀什,Hotan 和田,Ili 伊犁,Tacheng 塔城,Altay 阿勒泰,Shihezi 石河子"],
+["Tibet","西藏","far","Lhasa 拉萨,Shigatse 日喀则,Chamdo 昌都,Nyingchi 林芝,Shannan 山南,Nagqu 那曲,Ngari 阿里"]
+];
+const ZL={gd:"Same province",out:"Different province, nearby",far:"Different province, far"};
+const $=id=>document.getElementById(id);
+const ALL=[], norm=t=>t.toLowerCase().replace(/[’'\s,()]/g,"");
+P.forEach(([prov,pcn,z,list])=>{
+  if(list)list.split(",").forEach(x=>{const [n,cn]=x.split(" ");ALL.push({n,cn,prov,z,label:`${n} ${cn}, ${prov}`})});
+});
+$("cities").innerHTML=ALL.map(e=>`<option value="${e.label}">`).join("");
+const PC={Guangdong:[23.13,113.26],Guangxi:[22.82,108.37],Hunan:[28.23,112.94],Jiangxi:[28.68,115.86],Fujian:[26.07,119.3],Hainan:[20.04,110.2],Guizhou:[26.65,106.63],Zhejiang:[30.27,120.16],Jiangsu:[32.06,118.8],Anhui:[31.82,117.23],Shanghai:[31.23,121.47],Beijing:[39.9,116.41],Tianjin:[39.34,117.36],Chongqing:[29.56,106.55],Hubei:[30.59,114.31],Henan:[34.75,113.63],Shandong:[36.65,117.12],Hebei:[38.04,114.51],Shanxi:[37.87,112.55],Shaanxi:[34.34,108.94],Sichuan:[30.57,104.07],Yunnan:[25.04,102.71],Liaoning:[41.8,123.43],Jilin:[43.82,125.32],Heilongjiang:[45.8,126.53],"Inner Mongolia":[40.84,111.75],Gansu:[36.06,103.83],Qinghai:[36.62,101.78],Ningxia:[38.49,106.23],Xinjiang:[43.83,87.62],Tibet:[29.65,91.12]};
+const dist=(a,b)=>{const r=x=>x*Math.PI/180,p=PC[a],q=PC[b],h=Math.sin(r(q[0]-p[0])/2)**2+Math.cos(r(p[0]))*Math.cos(r(q[0]))*Math.sin(r(q[1]-p[1])/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const zoneOf=(a,b)=>a===b?"gd":dist(a,b)<800?"out":"far";
+$("prov").innerHTML=[...P].sort((a,b)=>a[0].localeCompare(b[0])).map(p=>`<option value="${p[0]}">${p[0]} ${p[1]}</option>`).join("");
+$("prov").value="Zhejiang";
+$("dprov").innerHTML=$("prov").innerHTML;
+$("dprov").value="Guangdong";
+const findCity=raw=>{const t=norm(raw);return t&&(ALL.find(e=>norm(e.label)===t)||ALL.find(e=>norm(e.n)===t||e.cn===raw)||(t.length>2&&ALL.find(e=>norm(e.label).startsWith(t))))||null};
+
+const f0=n=>Math.round(n).toLocaleString("en-US");
+const r1=n=>Math.round(n*10)/10;
+const GHS_PER_RMB=2.25, RMB_PER_USD=6.75;
+const rng=(p,k=1)=>p.lo===p.hi?f0(p.lo*k):`${f0(p.lo*k)}–${f0(p.hi*k)}`;
+const ZLS={gd:"Same province",out:"Near (inter-province)",far:"Far (inter-province)"};
+const etaOf=(c,z,km,a,b)=>{const [lo,hi]=c.eta[z],x=(z==="far"?(km>2500?2:km>1800?1:0):0)+(a!==b&&(a==="Hainan"||b==="Hainan")?1:0);return [lo+x,hi+x]};
+const dayTxt=e=>{const d=n=>{const t=new Date();t.setDate(t.getDate()+n);return t.toLocaleDateString("en-GB",{day:"numeric",month:"short"})};return `${e[0]===e[1]?e[0]:e[0]+"–"+e[1]} days (about ${d(e[0])} to ${d(e[1])})`};
+// Cost models. Zones: gd = same province, out = nearby, far = far. SF and Deppon tier rates are estimates: check against real quotes.
+const first=(R,cap)=>(w,z)=>{const [a,b]=R[z],full=Math.round(a+(Math.ceil(w)-1)*b);
+  if(cap&&w<5){const lo=Math.min(full,8),hi=Math.max(lo,Math.min(full,12));return {lo,hi,mid:Math.round((lo+hi)/2)}}
+  const lo=Math.round(full*.85);return {lo,hi:full,mid:Math.round((lo+full)/2)}};
+const perKg=(R,min)=>(w,z)=>{const r=R[z];return {lo:Math.max(min,Math.round(w*(r-.2))),hi:Math.max(min,Math.round(w*(r+.2))),mid:Math.max(min,Math.round(w*r))}};
+const CR=[
+ {name:"Tongda (ZTO/YTO/STO/Yunda/J&T)",div:6000,ok:w=>w<=20,why:"20 kg max",cost:first({gd:[6,1],out:[8,2],far:[10,3]},true),eta:{gd:[1,2],out:[2,3],far:[3,4]}},
+ {name:"SF Express",div:6000,ok:w=>w<=100,why:"100 kg max",cost:first({gd:[12,2],out:[14,3],far:[18,5]}),eta:{gd:[1,1],out:[1,2],far:[2,3]}},
+ {name:"Deppon Express (1–30 kg)",div:6000,ok:w=>w>=1&&w<=30,why:"1–30 kg only",cost:first({gd:[8,1.5],out:[10,3],far:[12,4]}),eta:{gd:[1,2],out:[2,3],far:[2,4]}},
+ {name:"Deppon 3.60 (31–100 kg)",div:5000,ok:w=>w>30&&w<=100,why:"31–100 kg only",cost:perKg({gd:1.2,out:1.6,far:1.6},25),eta:{gd:[1,2],out:[2,3],far:[3,4]}},
+ {name:"Deppon Truck / Large (100 kg+ or over 1 CBM)",div:5000,ok:(w,v)=>w>=100||v>1,why:"100 kg+ or over 1 CBM",cost:perKg({gd:1,out:1.3,far:1.5},60),eta:{gd:[1,2],out:[2,4],far:[3,5]}},
+ {name:"Aneng / ZTO Freight",div:6000,ok:w=>w>=30,why:"30 kg+ only",cost:perKg({gd:.8,out:1.2,far:1.2},35),eta:{gd:[2,3],out:[3,4],far:[4,6]}}
+];
+
+function run(){
+  const raw=$("city").value.trim(), hit=findCity(raw);
+  if(hit)$("prov").value=hit.prov;
+  const fp=$("prov").value, tp=$("dprov").value, z=zoneOf(fp,tp), km=Math.round(dist(fp,tp)/10)*10;
+  $("zoneTxt").textContent=`${fp} to ${tp}: ${ZL[z]}`+(z==="gd"?"":`, about ${km.toLocaleString("en-US")} km (nearby means under 800 km)`)+(raw&&!hit?". City not found, using the province.":"");
+  const act=parseFloat($("w").value)||0, rate=GHS_PER_RMB, qIn=parseFloat($("q").value), qc=$("qc").value;
+  const q=qIn>0?(qc==="GHS"?qIn/GHS_PER_RMB:qc==="USD"?qIn*RMB_PER_USD:qIn):NaN;
+  const out=$("out");
+  const cm3=(parseFloat($("len").value)||0)*(parseFloat($("wid").value)||0)*(parseFloat($("hei").value)||0)*(parseFloat($("pcs").value)||1);
+  const cbm=cm3/1e6;
+  $("volTxt").textContent=cm3>0?`${cbm.toFixed(3)} CBM in total. Each courier uses its own divisor and charges the higher of actual and volume weight.`:"Leave empty for dense, compact cargo. Express divides by 6000 (1 CBM = 167 kg), freight by 5000 to 6000.";
+  const base=r1(Math.max(act,cm3/6000));
+  if(!(base>0)){out.innerHTML='<div class="res"><p class="empty">Enter the weight in kg, or the box size, to see the couriers.</p></div>';return}
+  const rows=CR.map(c=>{const vol=cm3/c.div,cw=r1(Math.max(act,vol)),ok=c.ok(cw,cbm);return {c,vol:r1(vol),cw,ok,p:ok?c.cost(cw,z):null,e:ok?etaOf(c,z,km,fp,tp):null}});
+  const good=rows.filter(r=>r.ok).sort((a,b)=>a.p.mid-b.p.mid), bad=rows.filter(r=>!r.ok), cheap=good[0], fast=good.slice().sort((a,b)=>a.e[1]-b.e[1]||a.e[0]-b.e[0]||a.p.mid-b.p.mid)[0];
+  const stat=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
+  const card=r=>`<div class="cr${r.ok?"":" off"}${r===cheap?" best":""}"><div class="crh"><span>${r.c.name}</span>${r===cheap||r===fast?`<span class="tags">${r===cheap?'<span class="tag">Cheapest</span>':""}${r===fast?'<span class="tag">Fastest</span>':""}</span>`:""}</div><div class="crg"><div><small>Volumetric</small>${r.vol} kg</div><div><small>Chargeable</small>${r.cw} kg</div><div><small>Expected</small>${r.ok?`<b>${rng(r.p)} RMB</b><em>${rng(r.p,rate)} GHS</em>`:`n/a<em>${r.c.why}</em>`}</div></div>${r.ok?`<div class="eta">Arrives in ${dayTxt(r.e)}</div>`:""}</div>`;
+  let h=`<div class="res"><h2>Result</h2><div class="stats">${stat(r1(act)+" kg","Total actual")}${stat(cbm.toFixed(3),"Total CBM")}${stat(ZLS[z],fp+" to "+tp)}${stat(base+" kg","Chargeable (baseline)")}</div>`
+   +`<div class="sec">Suitable couriers, cheapest first</div>${good.map(card).join("")}`
+   +(bad.length?`<div class="sec">Not suitable for this shipment</div>${bad.map(card).join("")}`:"")+`<p class="note2">Transit time from the day the courier collects. Add pickup time at the supplier. Holidays and peak sales such as Double 11 can add 1 to 3 days.</p></div>`;
+  if(q>0){
+    const p=cheap.p, over=q-p.hi, pct=over/p.hi*100;
+    let cls,title,body="";
+    if(q<=p.hi*1.2){
+      cls="v-ok";
+      title=over<=0?`Fair price. ${f0(q)} RMB is within range.`:`Fair price. ${f0(q)} RMB is ${f0(pct)}% above the top of the range.`;
+    }else{
+      cls=pct>50?"v-bad":"v-mid";
+      title=`${pct>50?"Scam level":"High"}: ${f0(q)} RMB, overcharged by ${f0(over)} RMB (${f0(pct)}% extra)`;
+      const fit=good.find(r=>r!==cheap&&q>=r.p.lo*.8&&q<=r.p.hi*1.2);
+      body=`Tell him to use ${cheap.c.name}, about ${rng(p)} RMB.`+(fit?` That price only fits ${fit.c.name}.`:"");
+    }
+    h+=`<div class="verdict ${cls}"><h3>${title}</h3><p>${qc!=="RMB"?`Your ${f0(qIn)} ${qc} is about ${f0(q)} RMB. `:""}You would pay ${f0(q*rate)} GHS. Expected top: ${f0(p.hi*rate)} GHS, based on ${cheap.c.name}.</p>${body?`<p><b>${body}</b></p>`:""}</div>`;
+  }
+  out.innerHTML=h;
+}
+$("prov").addEventListener("change",()=>{const h=findCity($("city").value.trim());if(h&&h.prov!==$("prov").value)$("city").value=""});
+["city","prov","dprov","w","qc","courier","q","len","wid","hei","pcs"].forEach(id=>{$(id).addEventListener("input",run);$(id).addEventListener("change",run)});
+run();
+const show=t=>{["in","out"].forEach(k=>{$("v-"+k).classList.toggle("on",k===t);$("t-"+k).classList.toggle("on",k===t)});$("v-"+t).scrollTop=0;peek()};
+function peek(){const p=$("peek"),b=document.querySelector("#out .cr.best");
+  if(!b||$("v-out").classList.contains("on")){p.classList.remove("on");return}
+  $("pk1").textContent=b.querySelector(".crh span").textContent;
+  $("pk2").textContent=(b.querySelector(".crg b")||{textContent:""}).textContent+" · "+(b.querySelector(".crg em:last-of-type")||{textContent:""}).textContent;
+  p.classList.add("on")}
+$("t-in").onclick=()=>show("in");$("t-out").onclick=()=>show("out");$("peek").onclick=()=>show("out");
+["city","prov","dprov","w","qc","q","len","wid","hei","pcs"].forEach(id=>{$(id).addEventListener("input",peek);$(id).addEventListener("change",peek)});
+peek();
+setTimeout(()=>$("splash").classList.add("off"),600);
+let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").style.display="block"});
+$("inst").onclick=()=>{if(dp){dp.prompt();dp=null;$("inst").style.display="none"}};
+</script>
+</body>
+</html>
