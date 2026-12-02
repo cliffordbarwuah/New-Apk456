@@ -96,6 +96,12 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 .splash span{display:block;font-size:56px;margin-bottom:8px}
 .splash.off{opacity:0;pointer-events:none}
 .view .res:first-child,.view>#out>.res{margin-top:0}
+.chips{display:flex;gap:8px;margin:4px 0 10px}.chips button{border:1px solid var(--line);background:var(--field);color:var(--ink);border-radius:999px;padding:8px 14px;font-family:inherit;font-weight:600;font-size:13px;min-height:40px}.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cr[data-i]{cursor:pointer}.cr[data-i]:active{transform:scale(.985)}.cr.sel{border:2px solid var(--ink);box-shadow:0 0 0 3px var(--okbg)}.tag.q{color:var(--bg);background:var(--ink)}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 6px}.acts button{min-height:48px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-family:inherit;font-weight:700;font-size:14px}.acts .wa{background:#1f9d55;color:#fff;border-color:#1f9d55}
+.his{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px;display:grid;gap:4px;cursor:pointer}.his b{font-size:14px;line-height:1.3}.his small{color:var(--mute)}.his button{justify-self:end;border:0;background:none;color:var(--bad);font-weight:700;font-family:inherit;min-height:36px}
+.tabbar{grid-template-columns:1fr 1fr 1fr!important}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 140px);transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}
 </style>
 </head>
 <body>
@@ -143,12 +149,14 @@ input,textarea,select{-webkit-user-select:text;user-select:text}
 
 </main></section>
 <section class="view" id="v-out"><main><div id="out"></div></main></section>
+<section class="view" id="v-his"><main><div class="card"><div style="font-weight:800">Exchange rates</div><label>GHS per 1 RMB<input id="rg" type="number" inputmode="decimal" step="0.01"></label><label>RMB per 1 USD<input id="ru" type="number" inputmode="decimal" step="0.01"></label></div><div class="sec">Saved quotes. Tap one to reopen it.</div><div id="hl"></div></main></section>
 </div>
 <button class="peek" id="peek" type="button"><div><span id="pk1">Cheapest</span><b id="pk2"></b></div><i>See all ›</i></button>
 <nav class="tabbar">
 <button id="t-in" class="on" type="button"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Quote</button>
 <button id="t-out" type="button"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="12" height="9" rx="1"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg>Couriers</button>
-</nav>
+<button id="t-his" type="button"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z"/></svg>Saved</button>
+</nav><div id="toast"></div>
 
 <script>
 const P=[
@@ -202,7 +210,7 @@ const findCity=raw=>{const t=norm(raw);return t&&(ALL.find(e=>norm(e.label)===t)
 
 const f0=n=>Math.round(n).toLocaleString("en-US");
 const r1=n=>Math.round(n*10)/10;
-const GHS_PER_RMB=2.25, RMB_PER_USD=6.75;
+let GHS_PER_RMB=2.25, RMB_PER_USD=6.75, SEL=-1, SORT="cheap", LAST="";try{GHS_PER_RMB=+localStorage.getItem("g")||2.25;RMB_PER_USD=+localStorage.getItem("u")||6.75}catch(e){}
 const rng=(p,k=1)=>p.lo===p.hi?f0(p.lo*k):`${f0(p.lo*k)}–${f0(p.hi*k)}`;
 const ZLS={gd:"Same province",out:"Near (inter-province)",far:"Far (inter-province)"};
 const etaOf=(c,z,km,a,b)=>{const [lo,hi]=c.eta[z],x=(z==="far"?(km>2500?2:km>1800?1:0):0)+(a!==b&&(a==="Hainan"||b==="Hainan")?1:0);return [lo+x,hi+x]};
@@ -234,15 +242,18 @@ function run(){
   $("volTxt").textContent=cm3>0?`${cbm.toFixed(3)} CBM in total. Each courier uses its own divisor and charges the higher of actual and volume weight.`:"Leave empty for dense, compact cargo. Express divides by 6000 (1 CBM = 167 kg), freight by 5000 to 6000.";
   const base=r1(Math.max(act,cm3/6000));
   if(!(base>0)){out.innerHTML='<div class="res"><p class="empty">Enter the weight in kg, or the box size, to see the couriers.</p></div>';return}
-  const rows=CR.map(c=>{const vol=cm3/c.div,cw=r1(Math.max(act,vol)),ok=c.ok(cw,cbm);return {c,vol:r1(vol),cw,ok,p:ok?c.cost(cw,z):null,e:ok?etaOf(c,z,km,fp,tp):null}});
+  const rows=CR.map((c,i)=>{const vol=cm3/c.div,cw=r1(Math.max(act,vol)),ok=c.ok(cw,cbm);return {i,c,vol:r1(vol),cw,ok,p:ok?c.cost(cw,z):null,e:ok?etaOf(c,z,km,fp,tp):null}});
   const good=rows.filter(r=>r.ok).sort((a,b)=>a.p.mid-b.p.mid), bad=rows.filter(r=>!r.ok), cheap=good[0], fast=good.slice().sort((a,b)=>a.e[1]-b.e[1]||a.e[0]-b.e[0]||a.p.mid-b.p.mid)[0];
+  const pk=(SEL>=0&&rows[SEL]&&rows[SEL].ok)?rows[SEL]:cheap;
+  const order=SORT==="fast"?good.slice().sort((a,b)=>a.e[1]-b.e[1]||a.e[0]-b.e[0]||a.p.mid-b.p.mid):good;
+  LAST=pk?`Freight check: ${$("city").value.trim()||fp} to ${tp}\n${r1(act)} kg actual, ${pk.cw} kg chargeable\n${pk.c.name}: ${rng(pk.p)} RMB (about ${rng(pk.p,rate)} GHS), arrives in ${dayTxt(pk.e)}`+(q>0?`\nSupplier quote: ${f0(q)} RMB`:""):"";
   const stat=(v,l)=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`;
-  const card=r=>`<div class="cr${r.ok?"":" off"}${r===cheap?" best":""}"><div class="crh"><span>${r.c.name}</span>${r===cheap||r===fast?`<span class="tags">${r===cheap?'<span class="tag">Cheapest</span>':""}${r===fast?'<span class="tag">Fastest</span>':""}</span>`:""}</div><div class="crg"><div><small>Volumetric</small>${r.vol} kg</div><div><small>Chargeable</small>${r.cw} kg</div><div><small>Expected</small>${r.ok?`<b>${rng(r.p)} RMB</b><em>${rng(r.p,rate)} GHS</em>`:`n/a<em>${r.c.why}</em>`}</div></div>${r.ok?`<div class="eta">Arrives in ${dayTxt(r.e)}</div>`:""}</div>`;
-  let h=`<div class="res"><h2>Result</h2><div class="stats">${stat(r1(act)+" kg","Total actual")}${stat(cbm.toFixed(3),"Total CBM")}${stat(ZLS[z],fp+" to "+tp)}${stat(base+" kg","Chargeable (baseline)")}</div>`
-   +`<div class="sec">Suitable couriers, cheapest first</div>${good.map(card).join("")}`
+  const card=r=>`<div class="cr${r.ok?"":" off"}${r===cheap?" best":""}${SEL===r.i?" sel":""}"${r.ok?` data-i="${r.i}"`:""}><div class="crh"><span>${r.c.name}</span>${r===cheap||r===fast||SEL===r.i?`<span class="tags">${SEL===r.i?'<span class="tag q">Supplier courier</span>':""}${r===cheap?'<span class="tag">Cheapest</span>':""}${r===fast?'<span class="tag">Fastest</span>':""}</span>`:""}</div><div class="crg"><div><small>Volumetric</small>${r.vol} kg</div><div><small>Chargeable</small>${r.cw} kg</div><div><small>Expected</small>${r.ok?`<b>${rng(r.p)} RMB</b><em>${rng(r.p,rate)} GHS</em>`:`n/a<em>${r.c.why}</em>`}</div></div>${r.ok?`<div class="eta">Arrives in ${dayTxt(r.e)}</div>`:""}</div>`;
+  let vh="";let h=`<div class="res"><h2>Result</h2><div class="stats">${stat(r1(act)+" kg","Total actual")}${stat(cbm.toFixed(3),"Total CBM")}${stat(ZLS[z],fp+" to "+tp)}${stat(base+" kg","Chargeable (baseline)")}</div><div class="acts"><button id="wa" class="wa" type="button">Share on WhatsApp</button><button id="sv" type="button">Save quote</button></div>`
+   +`<div class="sec">Suitable couriers. Tap the one your supplier uses to check his price.</div><div class="chips"><button type="button" data-s="cheap" class="${SORT==="cheap"?"on":""}">Cheapest first</button><button type="button" data-s="fast" class="${SORT==="fast"?"on":""}">Fastest first</button></div>${order.map(card).join("")}`
    +(bad.length?`<div class="sec">Not suitable for this shipment</div>${bad.map(card).join("")}`:"")+`<p class="note2">Transit time from the day the courier collects. Add pickup time at the supplier. Holidays and peak sales such as Double 11 can add 1 to 3 days.</p></div>`;
   if(q>0){
-    const p=cheap.p, over=q-p.hi, pct=over/p.hi*100;
+    const p=pk.p, over=q-p.hi, pct=over/p.hi*100;
     let cls,title,body="";
     if(q<=p.hi*1.2){
       cls="v-ok";
@@ -250,17 +261,17 @@ function run(){
     }else{
       cls=pct>50?"v-bad":"v-mid";
       title=`${pct>50?"Scam level":"High"}: ${f0(q)} RMB, overcharged by ${f0(over)} RMB (${f0(pct)}% extra)`;
-      const fit=good.find(r=>r!==cheap&&q>=r.p.lo*.8&&q<=r.p.hi*1.2);
-      body=`Tell him to use ${cheap.c.name}, about ${rng(p)} RMB.`+(fit?` That price only fits ${fit.c.name}.`:"");
+      const fit=good.find(r=>r!==pk&&q>=r.p.lo*.8&&q<=r.p.hi*1.2);
+      body=`Tell him to use ${pk.c.name}, about ${rng(p)} RMB.`+(pk!==cheap?` Cheapest option: ${cheap.c.name}, about ${rng(cheap.p)} RMB.`:"")+(fit?` That price only fits ${fit.c.name}.`:"");
     }
-    h+=`<div class="verdict ${cls}"><h3>${title}</h3><p>${qc!=="RMB"?`Your ${f0(qIn)} ${qc} is about ${f0(q)} RMB. `:""}You would pay ${f0(q*rate)} GHS. Expected top: ${f0(p.hi*rate)} GHS, based on ${cheap.c.name}.</p>${body?`<p><b>${body}</b></p>`:""}</div>`;
+    LAST+="\n"+title;vh=`<div class="verdict ${cls}"><h3>${title}</h3><p>${qc!=="RMB"?`Your ${f0(qIn)} ${qc} is about ${f0(q)} RMB. `:""}You would pay ${f0(q*rate)} GHS. Expected top: ${f0(p.hi*rate)} GHS, based on ${pk.c.name}${pk===cheap?"":" (your pick)"}.</p>${body?`<p><b>${body}</b></p>`:""}</div>`;
   }
-  out.innerHTML=h;
+  out.innerHTML=vh+h;
 }
 $("prov").addEventListener("change",()=>{const h=findCity($("city").value.trim());if(h&&h.prov!==$("prov").value)$("city").value=""});
 ["city","prov","dprov","w","qc","q","len","wid","hei","pcs"].forEach(id=>{$(id).addEventListener("input",run);$(id).addEventListener("change",run)});
 run();
-const show=t=>{["in","out"].forEach(k=>{$("v-"+k).classList.toggle("on",k===t);$("t-"+k).classList.toggle("on",k===t)});$("v-"+t).scrollTop=0;peek()};
+const show=t=>{["in","out","his"].forEach(k=>{$("v-"+k).classList.toggle("on",k===t);$("t-"+k).classList.toggle("on",k===t)});$("v-"+t).scrollTop=0;peek()};
 function peek(){const p=$("peek"),b=document.querySelector("#out .cr.best");
   if(!b||$("v-out").classList.contains("on")){p.classList.remove("on");return}
   $("pk1").textContent=b.querySelector(".crh span").textContent;
@@ -270,6 +281,25 @@ $("t-in").onclick=()=>show("in");$("t-out").onclick=()=>show("out");$("peek").on
 ["city","prov","dprov","w","qc","q","len","wid","hei","pcs"].forEach(id=>{$(id).addEventListener("input",peek);$(id).addEventListener("change",peek)});
 peek();
 setTimeout(()=>$("splash").classList.add("off"),600);
+
+$("t-his").onclick=()=>{hist();show("his")};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const toast=m=>{const t=$("toast");t.textContent=m;t.classList.add("on");setTimeout(()=>t.classList.remove("on"),1800)};
+const FLD=["city","prov","dprov","w","qc","q","len","wid","hei","pcs"],KS="fq_saved";
+const ld=()=>{try{return JSON.parse(localStorage.getItem(KS)||"[]")}catch(e){return[]}};
+function hist(){const a=ld();$("hl").innerHTML=a.length?a.map((x,i)=>`<div class="his" data-h="${i}"><b>${esc(x.t)}</b><small>${esc(x.d)}</small><button type="button" data-x="${i}">Delete</button></div>`).join(""):'<p class="sub">No saved quotes yet. Tap Save quote on a result.</p>'}
+$("out").addEventListener("click",e=>{
+  const c=e.target.closest(".cr[data-i]");if(c){const i=+c.dataset.i;SEL=SEL===i?-1:i;run();$("v-out").scrollTop=0;return}
+  const s=e.target.closest("[data-s]");if(s){SORT=s.dataset.s;run();return}
+  if(e.target.closest("#wa")&&LAST){if(navigator.share)navigator.share({text:LAST}).catch(()=>{});else window.open("https://wa.me/?text="+encodeURIComponent(LAST),"_blank");return}
+  if(e.target.closest("#sv")&&LAST){const a=ld();a.unshift({d:new Date().toLocaleString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}),t:LAST.split("\n").slice(0,2).join(" / ")+" / "+LAST.split("\n")[2],f:FLD.map(i=>$(i).value),sel:SEL});try{localStorage.setItem(KS,JSON.stringify(a.slice(0,20)));toast("Quote saved")}catch(x){toast("Could not save")}}
+});
+$("hl").addEventListener("click",e=>{
+  const x=e.target.closest("[data-x]");if(x){const a=ld();a.splice(+x.dataset.x,1);try{localStorage.setItem(KS,JSON.stringify(a))}catch(z){}hist();return}
+  const h=e.target.closest("[data-h]");if(h){const q=ld()[+h.dataset.h];if(q){FLD.forEach((id,i)=>$(id).value=q.f[i]);SEL=q.sel;run();show("in")}}
+});
+$("rg").value=GHS_PER_RMB;$("ru").value=RMB_PER_USD;
+$("rg").oninput=$("ru").oninput=()=>{const g=parseFloat($("rg").value),u=parseFloat($("ru").value);if(g>0)GHS_PER_RMB=g;if(u>0)RMB_PER_USD=u;try{localStorage.setItem("g",GHS_PER_RMB);localStorage.setItem("u",RMB_PER_USD)}catch(e){}run()};
 let dp;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").style.display="block"});
 $("inst").onclick=()=>{if(dp){dp.prompt();dp=null;$("inst").style.display="none"}};
 </script>
